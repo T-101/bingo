@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf8">
+    <title>Bingo</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.4.1/semantic.min.css"
+        integrity="sha256-9mbkOfVho3ZPXfM7W8sV2SndrGDuh7wuyLjtsWeTI1Q=" crossorigin="anonymous" />
+    <script src="lib/seedrandom.min.js"></script>
+    <style>
+        html {
+            line-height: 1.15;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            position: initial !important;
+        }
+
+        .ui.container {
+            max-width: 600px !important;
+        }
+
+        main {
+            display: block;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin: 0.67em 0;
+        }
+
+        hr {
+            box-sizing: content-box;
+            height: 0;
+            overflow: visible;
+        }
+
+        pre {
+            font-family: monospace, monospace;
+            font-size: 1em;
+        }
+
+        a {
+            background-color: transparent;
+        }
+
+        abbr[title] {
+            border-bottom: none;
+            text-decoration: underline;
+            text-decoration: underline dotted;
+        }
+
+        b,
+        strong {
+            font-weight: bolder;
+        }
+
+        code,
+        kbd,
+        samp {
+            font-family: monospace, monospace;
+            font-size: 1em;
+        }
+
+        small {
+            font-size: 80%;
+        }
+
+        sub,
+        sup {
+            font-size: 75%;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+
+        sub {
+            bottom: -0.25em;
+        }
+
+        sup {
+            top: -0.5em;
+        }
+
+        img {
+            border-style: none;
+        }
+
+        button,
+        input,
+        optgroup,
+        select,
+        textarea {
+            font-family: inherit;
+            font-size: 100%;
+            line-height: 1.15;
+            margin: 0;
+        }
+
+        button,
+        input {
+            overflow: visible;
+        }
+
+        button,
+        select {
+            text-transform: none;
+        }
+
+        button,
+        [type="button"],
+        [type="reset"],
+        [type="submit"] {
+            -webkit-appearance: button;
+        }
+
+        button::-moz-focus-inner,
+        [type="button"]::-moz-focus-inner,
+        [type="reset"]::-moz-focus-inner,
+        [type="submit"]::-moz-focus-inner {
+            border-style: none;
+            padding: 0;
+        }
+
+        button:-moz-focusring,
+        [type="button"]:-moz-focusring,
+        [type="reset"]:-moz-focusring,
+        [type="submit"]:-moz-focusring {
+            outline: 1px dotted ButtonText;
+        }
+
+        fieldset {
+            padding: 0.35em 0.75em 0.625em;
+        }
+
+        legend {
+            box-sizing: border-box;
+            color: inherit;
+            display: table;
+            max-width: 100%;
+            padding: 0;
+            white-space: normal;
+        }
+
+        progress {
+            vertical-align: baseline;
+        }
+
+        textarea {
+            overflow: auto;
+        }
+
+        [type="checkbox"],
+        [type="radio"] {
+            box-sizing: border-box;
+            padding: 0;
+        }
+
+        [type="number"]::-webkit-inner-spin-button,
+        [type="number"]::-webkit-outer-spin-button {
+            height: auto;
+        }
+
+        [type="search"] {
+            -webkit-appearance: textfield;
+            outline-offset: -2px;
+        }
+
+        [type="search"]::-webkit-search-decoration {
+            -webkit-appearance: none;
+        }
+
+        ::-webkit-file-upload-button {
+            -webkit-appearance: button;
+            font: inherit;
+        }
+
+        details {
+            display: block;
+        }
+
+        summary {
+            display: list-item;
+        }
+
+        template {
+            display: none;
+        }
+
+        [hidden] {
+            display: none;
+        }
+
+        .number {
+            cursor: pointer;
+        }
+
+        .number.match {
+            background-color: #33cfda;
+        }
+
+        .number:hover {
+            background-color: #a3d3d7;
+            user-select: none;
+        }
+
+        .number.picked {
+            background-color: #73e3eb;
+        }
+
+        .number.picked.match {
+            background-color: #33da92;
+        }
+
+        .bingo {
+            background-color: #cccccc;
+            text-transform: uppercase;
+            border-style: none;
+            font-size: 25px;
+            padding-left: 10px;
+            width: 20%;
+        }
+
+        .number.last {
+            background-color: #00dd00;
+        }
+
+        .number.gone {
+            color: #cccccc;
+        }
+
+
+        .freebie {
+            background-image: url("img/corona.png");
+            background-repeat: no-repeat;
+            background-size: contain;
+            width: 100%;
+            height: 100%;
+            background-position: center;
+        }
+
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+        }
+
+        td.number {
+            font-size: 20px;
+        }
+
+        td.empty {
+            background-color: #f6f6f6;
+        }
+
+        .ui.compact.table td {
+            padding: .3em .7em;
+        }
+
+        .checksum-box {
+            text-align: center;
+        }
+
+        .checksum {
+            clear: both;
+            float: left;
+            width: 100%;
+            font-family: Arial;
+            font-weight: bold;
+            font-size: 21px;
+        }
+    </style>
+    <script>
+        window.onbeforeunload = function () {
+            return "ÄLÄ ÄLÄ ÄLÄ tai menetät";
+        };
+        var global = {
+            numberdivs: [],
+            numbers: [],
+            bingo: ['B', 'I', 'N', 'G', 'O'],
+            translate: ['Bertta', 'iivari', 'Niilo', 'Gaabriel', 'Otto']
+        };
+
+        document.addEventListener('DOMContentLoaded', ready, false);
+
+        function getParams(url) {
+            var params = {};
+            var parser = document.createElement('a');
+            parser.href = url;
+            var query = parser.search.substring(1);
+            var vars = query.split('&');
+            for (var i = 0; i < vars.length; i++) {
+                var pair = vars[i].split('=');
+                params[pair[0]] = decodeURIComponent(pair[1]);
+            }
+            return params;
+        }
+
+        function ready() {
+            global.content = document.getElementById("sheetcontainer");
+            startGame();
+
+            var nums = Array.from(document.getElementsByClassName('number'));
+
+            nums.forEach(element => {
+                element.onclick = function () {
+                    element.classList.toggle('picked');
+                    var index = element.getAttribute("data-value");
+                    console.log(index);
+                    clearMatches();
+                    markMatches();
+                    el = document.getElementById("lastClicked");
+                    arr = el.value.split(/\s+←\s+/)
+                    arr = arr[0] === "" ? [] : arr;
+                    arr.unshift(global.bingo[element.cellIndex] + element.innerHTML)
+                    // console.log(element);
+                    el.value = arr.join("  ←  ");
+                }
+            });
+        }
+
+        function generateSeed() {
+            var chars = "ABCDEFGHJKLMNPRTUVWXYZ2346789"
+            var ret = "";
+
+            for (var i = 0; i < 4; i++) {
+                var c = chars.charAt(Math.random() * chars.length);
+                ret += c;
+            }
+
+            return ret;
+        }
+
+        function shuffle(array, rnd) {
+            var currentIndex = array.length, temporaryValue, randomIndex;
+
+            while (0 !== currentIndex) {
+                randomIndex = Math.floor(rnd() * currentIndex);
+                currentIndex -= 1;
+
+                temporaryValue = array[currentIndex];
+                array[currentIndex] = array[randomIndex];
+                array[randomIndex] = temporaryValue;
+            }
+
+            return array;
+        }
+
+        function markMatches() {
+            function markColumns(arr) {
+                for (var x = 0; x < 5; x++) {
+                    var match = true;
+
+                    for (var y = 0; y < 5; y++) {
+                        match &= arr[y * 5 + x].classList.contains("picked");
+                    }
+
+                    if (match) {
+                        for (var y = 0; y < 5; y++) {
+                            arr[y * 5 + x].classList.add("match");
+                        }
+                    }
+                }
+            }
+
+            function markLines(arr) {
+                for (var y = 0; y < 5; y++) {
+                    var match = true;
+
+                    for (var x = 0; x < 5; x++) {
+                        match &= arr[y * 5 + x].classList.contains("picked");
+                    }
+
+                    if (match) {
+                        for (var x = 0; x < 5; x++) {
+                            arr[y * 5 + x].classList.add("match");
+                        }
+                    }
+                }
+            }
+
+            function markDiagonals(arr) {
+                var match = true;
+
+                for (var xy = 0; xy < 5; xy++) {
+                    match &= arr[xy * 6].classList.contains("picked");
+                }
+
+                if (match) {
+                    for (var xy = 0; xy < 5; xy++) {
+                        arr[xy * 6].classList.add("match");
+                    }
+                }
+
+                var match = true;
+
+                for (var xy = 0; xy < 5; xy++) {
+                    match &= arr[(5 - xy) * 4].classList.contains("picked");
+                }
+
+                if (match) {
+                    for (var xy = 0; xy < 5; xy++) {
+                        arr[(5 - xy) * 4].classList.add("match");
+                    }
+                }
+            }
+
+            for (var i = 0; i < global.numberdivs.length; i++) {
+                markColumns(global.numberdivs[i]);
+                markLines(global.numberdivs[i]);
+                markDiagonals(global.numberdivs[i]);
+            }
+        }
+
+        function clearMatches() {
+            for (var i = 0; i < global.numberdivs.length; i++) {
+                for (var j = 0; j < global.numberdivs[i].length; j++) {
+                    global.numberdivs[i][j].classList.remove("match");
+                }
+            }
+        }
+
+        function startGame() {
+            global.numbers = [];
+            var numbers = [[], [], [], [], []];
+            global.numberdivs = [[], [], []];
+
+            for (var j = 0; j < 5; j++) {
+                for (var i = 0; i < 15; i++) {
+                    numbers[j].push((j * 15 + i) + 1)
+                }
+            }
+
+            var str = '';
+            var c = 1;
+
+            // To regenerate any given sheet. Case insensitive.
+            var seed = getParams(window.location).sheet ? getParams(window.location).sheet.toUpperCase() : generateSeed();
+
+            // var seed = generateSeed();
+            var shuffled_numbers = [];
+            var rnd = new Math.seedrandom(seed);
+
+            for (var i = 0; i < 5; i++) {
+                shuffled_numbers[i] = shuffle(numbers[i], rnd);
+            }
+
+            document.getElementById('checksum_value').value = seed;
+
+            var sheet = document.createElement("table");
+            sheet.className = "ui celled compact unstackable table";
+
+            var tr = document.createElement("tr");
+            tr.className = "center aligned";
+
+            for (var j = 0; j < 5; j++) {
+                var td = document.createElement("td");
+                td.className = "bingo";
+                td.innerText = global.bingo[j];
+                tr.appendChild(td);
+            }
+
+            sheet.appendChild(tr);
+
+            var tr = null;
+
+            for (var i = 0; i < 15 * 5; i++) {
+
+                if (i % 5 == 0) {
+                    tr = document.createElement("tr");
+                    tr.className = "center aligned";
+                }
+
+//                var c = Math.floor(i / 5) + 1 + (i % 5) * 5;
+                var number = numbers[i % 5][Math.floor(i / 5)];
+
+                var td = document.createElement("td");
+                td.setAttribute("id", "number_" + number);
+                td.setAttribute("data-value", i);
+                td.className = "number";
+                td.innerText = number;
+                
+                tr.appendChild(td);
+
+                global.numberdivs[Math.floor(i / 25)].push(td);
+
+                if (i % 5 == 4) {
+                    sheet.appendChild(tr);
+                }
+
+                if (i % 25 == 24 && i !== 74) {
+                    var tr = document.createElement("tr");
+                    tr.className = "empty center aligned";
+
+                    for (var j = 0; j < 5; j++) {
+                        var td = document.createElement("td");
+                        td.className = "empty";
+                        tr.appendChild(td);
+                    }
+
+                    sheet.appendChild(tr);
+                }
+            }
+
+            global.content.appendChild(sheet);
+        }
+
+    </script>
+</head>
+
+<body class="ui container">
+    <div id="sheetcontainer"></div>
+    <table id="content" class="ui celled compact unstackable table"></table>
+
+    <div class="ui checksum-box">
+        <div class="ui labeled input checksum-box">
+            <div class="ui label label">Checksum</div>
+            <input type="text" id="checksum_value" placeholder="mysite.com" value="pier" readonly />
+        </div>
+    </div>
+    <br />
+    <div class="ui fluid input">
+        <input id="lastClicked" type="text" readonly />
+    </div>
+    <!-- <div class="checksum" id="checksum"></div> -->
+</body>
+
+<script defer data-domain="bingo.didnot.win" src="https://p.didnot.win/pls.js"></script>
+
+</html>

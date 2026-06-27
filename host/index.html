@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf8">
+    <title>Bingo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.4.1/semantic.min.css"
+        integrity="sha256-9mbkOfVho3ZPXfM7W8sV2SndrGDuh7wuyLjtsWeTI1Q=" crossorigin="anonymous" />
+    <style>
+        html {
+            line-height: 1.15;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            max-width: 800px;
+            margin-top: 1em;
+        }
+
+        main {
+            display: block;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin: 0.67em 0;
+        }
+
+        hr {
+            box-sizing: content-box;
+            height: 0;
+            overflow: visible;
+        }
+
+        pre {
+            font-family: monospace, monospace;
+            font-size: 1em;
+        }
+
+        a {
+            background-color: transparent;
+        }
+
+        abbr[title] {
+            border-bottom: none;
+            text-decoration: underline;
+            text-decoration: underline dotted;
+        }
+
+        b,
+        strong {
+            font-weight: bolder;
+        }
+
+        code,
+        kbd,
+        samp {
+            font-family: monospace, monospace;
+            font-size: 1em;
+        }
+
+        small {
+            font-size: 80%;
+        }
+
+        sub,
+        sup {
+            font-size: 75%;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+
+        sub {
+            bottom: -0.25em;
+        }
+
+        sup {
+            top: -0.5em;
+        }
+
+        img {
+            border-style: none;
+        }
+
+        button,
+        input,
+        optgroup,
+        select,
+        textarea {
+            font-family: inherit;
+            font-size: 100%;
+            line-height: 1.15;
+            margin: 0;
+        }
+
+        button,
+        input {
+            overflow: visible;
+        }
+
+        button,
+        select {
+            text-transform: none;
+        }
+
+        button,
+        [type="button"],
+        [type="reset"],
+        [type="submit"] {
+            -webkit-appearance: button;
+        }
+
+        button::-moz-focus-inner,
+        [type="button"]::-moz-focus-inner,
+        [type="reset"]::-moz-focus-inner,
+        [type="submit"]::-moz-focus-inner {
+            border-style: none;
+            padding: 0;
+        }
+
+        button:-moz-focusring,
+        [type="button"]:-moz-focusring,
+        [type="reset"]:-moz-focusring,
+        [type="submit"]:-moz-focusring {
+            outline: 1px dotted ButtonText;
+        }
+
+        fieldset {
+            padding: 0.35em 0.75em 0.625em;
+        }
+
+        legend {
+            box-sizing: border-box;
+            color: inherit;
+            display: table;
+            max-width: 100%;
+            padding: 0;
+            white-space: normal;
+        }
+
+        progress {
+            vertical-align: baseline;
+        }
+
+        textarea {
+            overflow: auto;
+        }
+
+        [type="checkbox"],
+        [type="radio"] {
+            box-sizing: border-box;
+            padding: 0;
+        }
+
+        [type="number"]::-webkit-inner-spin-button,
+        [type="number"]::-webkit-outer-spin-button {
+            height: auto;
+        }
+
+        [type="search"] {
+            -webkit-appearance: textfield;
+            outline-offset: -2px;
+        }
+
+        [type="search"]::-webkit-search-decoration {
+            -webkit-appearance: none;
+        }
+
+        ::-webkit-file-upload-button {
+            -webkit-appearance: button;
+            font: inherit;
+        }
+
+        details {
+            display: block;
+        }
+
+        summary {
+            display: list-item;
+        }
+
+        template {
+            display: none;
+        }
+
+        [hidden] {
+            display: none;
+        }
+
+        /*         .number {
+            display: block;
+            width: 40px;
+            height: 40px;
+            border-style: solid;
+            border-width: 1px 1px 1px 1px;
+            float: left;
+            text-align: center;
+            padding-top: 20px;
+            padding-left: 8px;
+            padding-right: 8px;
+            font-family: Arial;
+            font-weight: bold;
+            font-size: 21px;
+            background-color: #ffffff;
+        } */
+
+        .bingo {
+            background-color: #cccccc;
+            text-transform: uppercase;
+            border-style: none;
+            font-size: 25px;
+            padding-left: 10px;
+            width: 20%;
+        }
+
+        .button-padding {
+            margin-top: 50px;
+        }
+
+        td.number {
+            font-size: 15px;
+        }
+
+        .ui.compact.table td {
+            padding: .3em .7em;
+        }
+
+        .number.bingo {
+            text-transform: uppercase;
+            border-style: none;
+            font-size: 35px;
+            padding-left: 10px;
+        }
+
+        .number.last {
+            background-color: #00dd00;
+        }
+
+        .number.gone {
+            color: #cccccc;
+        }
+
+        .block {
+            display: block;
+            clear: both;
+            float: left;
+        }
+    </style>
+    <script>
+
+        /*         window.onbeforeunload = function () {
+                    return "ÄLÄ ÄLÄ ÄLÄ tai menetät kaiken";
+                }; */
+
+        var global = {
+            bingo: ['b', 'i', 'n', 'g', 'o'],
+            translate: ['Bertta', 'iivari', 'Niilo', 'Gaabriel', 'Otto'],
+            middleSpiikki: [
+                "sanovat että mulla on",
+                "ja mutsis oli",
+                "ja sitten pikauusintana",
+                "löikö mörkö sisään",
+                "torilla tavataan",
+                "nyt ehtii tilata voltista ruokaa",
+                "hetki. pitää raapia kasseja",
+                "kullii, kullii, kullii",
+                "oi. voi. pääsispä jörnimään",
+                "argh. lääh. puuh",
+                "pieer, pieer, pieer",
+                "asdf, joopa joo. örmysgöggeli",
+                "tahmakulli",
+                "mennään minne mennään",
+                "elvis on elossa",
+                "lintuja ei ole olemassa",
+                "ruby on perseestä",
+                "pehu perui assemblyt",
+                "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+                "Immenkalvo on poimu, joka peittää osittain emättimen, kunnes se riistäytyi vappuna käsistä. Nyt olen ollut kaksi kuukautta putkeen ympärikännissä.",
+                "liiku liiku liiku. liiku liiku liiku"
+            ]
+        };
+
+        document.addEventListener('DOMContentLoaded', ready, false);
+
+        function ready() {
+            global.content = document.getElementById("content");
+
+            global.startButton = document.getElementById('start');
+            global.startButton.addEventListener('click', startGame, false);
+
+            global.table = document.getElementById("content");
+
+            global.nextButton = document.getElementById('next');
+            global.nextButton.addEventListener('click', nextNumber, false);
+
+            global.playButtons = document.getElementById('playButtons');
+
+            global.middleSpiikkiEnabled = true;
+            global.spiikkiButton = document.getElementById('spiikkiToggle');
+            global.spiikkiButton.addEventListener('click', toggleMiddleSpiikki, false);
+
+            voices = window.speechSynthesis.getVoices();
+            console.log(voices);
+        }
+
+        function getRandomSpiikki() {
+            if (global.middleSpiikkiEnabled) {
+                return global.middleSpiikki[Math.floor(Math.random() * global.middleSpiikki.length)];
+            } else {
+                return '........'
+            }
+        }
+
+        function toggleMiddleSpiikki() {
+            global.middleSpiikkiEnabled = !global.middleSpiikkiEnabled;
+            var origInnerHTML = global.spiikkiButton.innerHTML;
+            if (global.middleSpiikkiEnabled) {
+                var newInnerHTML = origInnerHTML.replace("disabled", "enabled");
+                newInnerHTML = newInnerHTML.replace("bell slash", "bell");
+                global.spiikkiButton.innerHTML = newInnerHTML;
+            } else {
+                var newInnerHTML = origInnerHTML.replace("enabled", "disabled");
+                newInnerHTML = newInnerHTML.replace("bell", "bell slash");
+                global.spiikkiButton.innerHTML = newInnerHTML;
+            }
+        }
+
+        function nextNumber() {
+            var number = global.numbers.pop();
+            var text = number.h + ' ' + number.n + ", " + getRandomSpiikki() + ", " + number.h + ' ' + number.n;
+
+            var utter = new SpeechSynthesisUtterance(text);
+
+            var prev = document.getElementsByClassName('last');
+
+            if (prev.length > 0) {
+                prev[0].classList.add('gone');
+                prev[0].classList.remove('last');
+            }
+
+            var div = document.getElementById('number_' + number.n);
+            div.classList.add('last');
+
+            utter.voice = global.selectedvoice;
+            utter.pitch = 1;
+            utter.rate = 0.8;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function shuffle(array) {
+            var currentIndex = array.length, temporaryValue, randomIndex;
+
+            while (0 !== currentIndex) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex -= 1;
+
+                temporaryValue = array[currentIndex];
+                array[currentIndex] = array[randomIndex];
+                array[randomIndex] = temporaryValue;
+            }
+
+            return array;
+        }
+
+        function startGame() {
+            var synth = window.speechSynthesis;
+            global.numbers = [];
+            global.voices = [];
+
+            global.voices = window.speechSynthesis.getVoices();
+
+            for (var i = 0; i < global.voices.length; i++) {
+                if (global.voices[i].lang == "fi-FI") {
+                    global.selectedvoice = global.voices[i];
+                    console.log(global.selectedvoice);
+                    break;
+                }
+            }
+
+            var str = '';
+
+            for (var i = 0; i < 75; i++) {
+                var header = global.translate[i % 5];
+                if (i === 0) {
+                    for (var j = 0; j < 5; j++) {
+                        str += '<td class="bingo center aligned">' + global.bingo[j] + '</td>';
+                    }
+                }
+
+                if (i % 5 == 0) {
+                    str += '<tr class="center aligned">';
+                }
+                var c = Math.floor(i / 5) + 1 + (i % 5) * 15
+                str += '<td class="number realnumber" id="number_' + c + '">' + (c) + '</td>';
+                if (i % 5 == 4) {
+                    str += '</tr">';
+                }
+                global.numbers.push({ h: header, n: c });
+            }
+
+            global.numbers = shuffle(global.numbers);
+            global.numbers = shuffle(global.numbers);
+            global.numbers = shuffle(global.numbers);
+
+            global.content.innerHTML = str;
+
+            global.startButton.style.display = "none";
+            global.table.style.display = "inline-table";
+            global.playButtons.style.display = "block";
+
+            return false;
+        }
+
+    </script>
+</head>
+
+<body class="ui container">
+    <div id="header">
+        <button class="ui icon right labeled button" id="start">
+            Start
+            <i aria-hidden="true" class="right play icon"></i>
+        </button>
+        <div class="ui grid" id="playButtons" style="display: none;">
+            <div class="row">
+                <div class="left floated five wide column">
+                    <button class="ui icon right labeled button" id="next">
+                        Next number
+                        <i aria-hidden="true" class="right arrow icon"></i>
+                    </button>
+                </div>
+                <div class="right floated five wide column">
+                    <button class="ui icon right labeled fluid button" id="spiikkiToggle">
+                        Laeppae enabled
+                        <i aria-hidden="true" class="right bell icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <table id="content" class="ui celled compact unstackable table" style="display: none;"></table>
+</body>
+
+<script defer data-domain="bingo.didnot.win" src="https://p.didnot.win/pls.js"></script>
+
+</html>
